@@ -1,31 +1,64 @@
 (ns com.adaiasmagdiel.app
   (:require [reagent.dom.client :as rdom]
-            [reagent.core :as r]))
+            [reagent.core :as r]
+            [cljs-http.client :as http]
+            [cljs.core.async :refer [<!]])
+  (:require-macros [cljs.core.async.macros :refer [go]]))
 
 (defonce app-state (r/atom {:items []}))
 
-(defn search-modal [show-modal idx]
-  (let [state (r/atom {:query "" :items []})]
+(defn api-search
+  "Fetches anime data from the API based on a query string and page number.
+   Updates the local state atom with the results."
+  ([state query] 
+   (api-search state query 1))
+  ([state query page]
+   (go (let [response (<! (http/get "/api/search"
+                                   {:query-params {"q" query
+                                                   "page" page}}))]
+         (if (:success response)
+           (swap! state assoc :items (get-in response [:body :data]))
+           (.error js/console "Search failed:" (:body response)))))))
 
+(defn search-modal [show-modal idx]
+  (let [state (r/atom {:query "" :items [] :loading? false})]
     (fn [show-modal idx]
       (when @show-modal
-        [:div {:class "absolute bg-black/40 fixed inset-0 flex items-center justify-center"
+        [:div {:class "absolute bg-black/40 fixed inset-0 flex items-center justify-center z-50"
                :on-click #(reset! show-modal false)}
-         [:div {:class "relative w-[80%] max-w-lg aspect-square bg-slate-700 rounded-md fade-in"
+         [:div {:class "relative w-[90%] max-w-2xl h-[80vh] bg-slate-700 rounded-md fade-in flex flex-col"
                 :on-click #(.stopPropagation %)}
           
-          [:button {:class "absolute top-2 right-4 text-white active:scale-95 cursor-pointer font-bold text-md"
+          ;; Close Button
+          [:button {:class "absolute top-2 right-4 text-white active:scale-95 cursor-pointer font-bold text-xl z-10"
                     :on-click #(reset! show-modal false)}
-           "x"]
+           "×"]
           
-          [:div {:class "p-2 w-full mt-12"}
-           [:input {:class "px-4 py-2 bg-slate-600 w-full rounded-md border border-slate-900 text-white"
-                    :placeholder "Search..."
+          ;; Search Header
+          [:div {:class "p-4 border-b border-slate-600"}
+           [:input {:class "px-4 py-2 bg-slate-600 w-full rounded-md border border-slate-900 text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    :placeholder "Search anime (e.g. Death Note)..."
+                    :auto-focus true
                     :value (:query @state)
                     :on-change #(swap! state assoc :query (-> % .-target .-value))
-                    :on-key-down #(
-                      when (= (.-key %) "Enter")
-                        (println "Iniciando busca por:" (:query @state)))}]]]]))))
+                    :on-key-down #(when (= (.-key %) "Enter")
+                                    (api-search state (:query @state)))}]]
+
+          ;; Results Grid
+          [:div {:class "p-4 overflow-y-auto flex-1 custom-scrollbar"}
+           (if (:loading? @state)
+             [:p {:class "text-white text-center mt-10"} "Searching..."]
+             [:div {:class "grid grid-cols-2 md:grid-cols-3 gap-4"}
+              (for [anime (:items @state)]
+                ^{:key (:mal_id anime)}
+                [:div {:class "bg-slate-800 rounded overflow-hidden hover:ring-2 hover:ring-blue-400 cursor-pointer transition-all shadow-lg"
+                       :on-click #(do (println "Selected:" (:title anime))
+                                      (reset! show-modal false))}
+                 [:img {:src (get-in anime [:images :jpg :image_url])
+                        :class "w-full h-40 object-cover"}]
+                 [:div {:class "p-2"}
+                  [:p {:class "text-white text-xs font-bold truncate"} (:title anime)]
+                  [:p {:class "text-slate-400 text-[10px]"} (:type anime)]]])])]]]))))
 
 (defn card-selector [idx]
   (let [show-modal (r/atom false)]
