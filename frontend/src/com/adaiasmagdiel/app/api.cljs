@@ -1,6 +1,7 @@
 (ns com.adaiasmagdiel.app.api
   (:require [cljs-http.client :as http]
-            [cljs.core.async :refer [go <!]]))
+            [cljs.core.async :refer [go <!]]
+            [clojure.string :as string]))
 
 (def api-base
   "Automatically switches between PHP dev port and production relative paths."
@@ -37,3 +38,19 @@
              (.error js/console "Search failed:" (:body response))
              ;; Ensure loading is turned off even if the request fails
              (swap! state assoc :loading? false))))))))
+
+(defn fetch-recommendations [app-state]
+  (let [ids (->> (:selected-items @app-state)
+                 (filter (complement nil?))
+                 (map :mal_id)
+                 (string/join ","))]
+    (when-not (string/blank? ids)
+      (swap! app-state assoc :thinking true)
+      (go
+        (let [response (<! (http/get (str api-base "/api/recommendations")
+                                     {:query-params {"id" ids}}))]
+          (if (:success response)
+            (swap! app-state assoc
+                   :recommendations (:body response)
+                   :thinking false)
+            (swap! app-state assoc :thinking false)))))))
