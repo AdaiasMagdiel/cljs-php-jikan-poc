@@ -41,8 +41,10 @@ if (file_exists($jsFilePath)) {
 		$htmlPath = "$dst/index.html";
 		$htmlContent = file_get_contents($htmlPath);
 
-		// We look for 'js/main.js' and replace it with 'js/main.HASH.js'
-		$updatedHtml = str_replace('js/main.js', "js/$hashedJsName", $htmlContent);
+		// Fix css path to public folder
+		$updatedHtml = str_replace('css/style.css', 'public/css/style.css', $htmlContent);
+		$updatedHtml = str_replace('js/main.js', "public/js/$hashedJsName", $updatedHtml);
+
 		file_put_contents($htmlPath, $updatedHtml);
 
 		echo "HTML updated successfully.\n";
