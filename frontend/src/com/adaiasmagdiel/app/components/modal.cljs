@@ -7,7 +7,7 @@
   (let [state (r/atom {:query "" :items [] :loading? false})]
     (fn []
       (when @show-modal
-        [:div {:class "absolute bg-black/40 fixed inset-0 flex items-center justify-center z-50"
+        [:div {:class "bg-black/40 fixed inset-0 flex items-center justify-center z-50"
                :on-click #(reset! show-modal false)}
          [:div {:class "relative w-[90%] max-w-2xl h-[80vh] bg-slate-700 rounded-md fade-in flex flex-col"
                 :on-click #(.stopPropagation %)}
