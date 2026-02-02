@@ -20,9 +20,7 @@ class ApiController
 
 			$page = max(1, (int) $req->getQueryParam('page', 1));
 
-			return $res->withJson([
-				"jikan" => JikanService::search($query, $page)
-			]);
+			return $res->withJson(JikanService::search($query, $page));
 		} catch (Exception $e) {
 			return $res->withError(400, $e->getMessage());
 		}
@@ -41,9 +39,7 @@ class ApiController
 
 			$ids = array_unique($ids);
 
-			return $res->withJson([
-				"jikan" => JikanService::recommendations($ids)
-			]);
+			return $res->withJson(JikanService::recommendations($ids));
 		} catch (Exception $e) {
 			return $res->withError(400, $e->getMessage());
 		}
