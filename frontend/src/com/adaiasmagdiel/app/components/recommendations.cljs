@@ -11,6 +11,7 @@
             ^{:key (:mal_id entry)}
             [:a {:href (:url entry)
                  :target "_blank"
+                 :rel "noopener noreferrer"
                  :class "group bg-slate-800 rounded-lg overflow-hidden border border-slate-700 hover:border-blue-500 transition-all"}
              [:div {:class "relative aspect-2/3 overflow-hidden"}
               [:img {:src (get-in entry [:images :jpg :image_url])
