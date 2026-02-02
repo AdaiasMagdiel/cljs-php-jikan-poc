@@ -1,9 +1,9 @@
 (ns com.adaiasmagdiel.app.components.modal
   (:require [reagent.core :as r]
             [com.adaiasmagdiel.app.api :as api]
-            ["lucide-react" :refer [X]]))
+            ["lucide-react" :refer [X LoaderCircle]]))
 
-(defn ^:export search-modal [show-modal idx]
+(defn search-modal [app-state show-modal idx]
   (let [state (r/atom {:query "" :items [] :loading? false})]
     (fn []
       (when @show-modal
@@ -30,13 +30,13 @@
           ;; Results Grid
           [:div {:class "p-4 overflow-y-auto flex-1 custom-scrollbar"}
            (if (:loading? @state)
-             [:p {:class "text-white text-center mt-10"} "Searching..."]
+             [:> LoaderCircle {:class "animate-spin text-white mx-auto w-8 h-8"}]
              [:div {:class "grid grid-cols-2 md:grid-cols-3 gap-4"}
               (for [anime (:items @state)]
                 ^{:key (:mal_id anime)}
                 [:div {:class "bg-slate-800 rounded overflow-hidden hover:ring-2 hover:ring-blue-400 cursor-pointer transition-all shadow-lg"
-                       :on-click #(do (println "Selected:" (:title anime))
-                                      (reset! show-modal false))}
+                       :on-click #(do (reset! show-modal false)
+                                      (swap! app-state assoc-in [:selected-items idx] anime))}
                  [:img {:src (get-in anime [:images :jpg :image_url])
                         :class "w-full h-40 object-cover"}]
                  [:div {:class "p-2"}
