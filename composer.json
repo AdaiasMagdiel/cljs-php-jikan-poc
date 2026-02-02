@@ -1,0 +1,27 @@
+{
+    "name": "adaiasmagdiel/cljs-php-jikan-poc",
+    "description": "PoC: Web app using ClojureScript (Frontend) and PHP (Backend/API Cache) to consume the Jikan API. Study on functional UI with ClojureScript.",
+    "type": "project",
+    "license": "MIT",
+    "autoload": {
+        "psr-4": {
+            "App\\": "app/"
+        },
+        "files": [
+            "app/helpers.php"
+        ]
+    },
+    "authors": [
+        {
+            "name": "Adaías Magdiel",
+            "email": "adaiasmagdiell@gmail.com"
+        }
+    ],
+    "scripts": {
+        "build": "cd frontend && npm run build && php ../scripts/build.php"
+    },
+    "require": {
+        "adaiasmagdiel/erlenmeyer": "^5.0",
+        "guzzlehttp/guzzle": "^7.10"
+    }
+}
