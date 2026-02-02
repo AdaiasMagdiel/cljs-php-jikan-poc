@@ -1,0 +1,43 @@
+# Disable directory listing for security
+Options -Indexes
+
+# Set the default handler to index.php
+DirectoryIndex index.php
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteBase /
+
+    # 1. Security: Block direct access to public/index.html
+    # Forces the request through index.php for better control
+    RewriteRule ^public/index\.html$ index.php [L,NC]
+
+    # 2. Asset Mapping: Route /css and /js requests to their subfolders
+    # This keeps your URLs clean (/css/style.css -> /public/css/style.css)
+    RewriteRule ^css/(.*)$ public/css/$1 [L]
+    RewriteRule ^js/(.*)$ public/js/$1 [L]
+
+    # 3. SPA/API Routing: Redirect everything else to index.php
+    # - Skip existing files and directories
+    # - Avoid infinite loops by checking if the request is already index.php
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteCond %{REQUEST_URI} !^/index\.php
+    RewriteRule . index.php [L]
+</IfModule>
+
+# 4. Security: Unset sensitive headers (X-Powered-By)
+# Prevents exposing that the server is running PHP
+<IfModule mod_headers.c>
+    Header unset X-Powered-By
+    Header set X-Content-Type-Options "nosniff"
+    Header set X-Frame-Options "SAMEORIGIN"
+</IfModule>
+
+# 5. Production Optimization: Basic Caching for Assets
+<IfModule mod_expires.c>
+    ExpiresActive On
+    ExpiresByType text/css "access plus 1 month"
+    ExpiresByType application/javascript "access plus 1 month"
+    ExpiresByType image/x-icon "access plus 1 year"
+</IfModule>
