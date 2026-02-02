@@ -1,0 +1,23 @@
+@import "tailwindcss" source(none);
+
+@source "../../src/**/*.cljs";
+@source "../../src/**/*.edn";
+@source "../../public/index.html";
+
+@layer base {
+    .fade-in {
+        /* Nome da animação | Duração | Timing | Preenchimento (mantém o estado final) */
+        animation: fade-in 0.15s ease-out forwards;
+    }
+}
+
+@keyframes fade-in {
+    from {
+        scale: 0.80;
+        opacity: 0;
+    }
+    to {
+        scale: 1;
+        opacity: 1;
+    }
+}
