@@ -46,7 +46,7 @@ class Cache
      */
     private static function set(string $key, mixed $value): void
     {
-        file_put_contents(self::getFilePath($key), json_encode($value, JSON_PRETTY_PRINT));
+        file_put_contents(self::getFilePath($key), json_encode($value, JSON_PRETTY_PRINT), LOCK_EX);
     }
 
     /**
@@ -63,7 +63,7 @@ class Cache
     private static function ensureCacheDirectoryExists(): void
     {
         if (!is_dir(self::$dir)) {
-            mkdir(self::$dir, 0777, true);
+            mkdir(self::$dir, 0755, true);
         }
     }
 }
